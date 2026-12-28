@@ -22,7 +22,7 @@ But nobody checks the handwritten record. A small copying mistake, like a missin
 1. **Read the page.** Take or upload a photo of a lab record page. Sarvam Document AI reads the handwritten code.
 2. **Fix misread lines.** The code opens in an editor with line numbers, so you can fix anything that was read wrong.
 3. **Run it.** The Python code runs right in your browser. Type the input values, press Run, and see the real output. Endless loops stop after 5 seconds.
-4. **Check the record.** Paste the output you wrote in your record. The app marks every line that does not match the real run.
+4. **Check the record.** The output you wrote under "Output:" on the page goes into the record checker by itself (or paste it). The app marks every line that does not match the real run.
 
 ## Sarvam product used
 
@@ -54,7 +54,7 @@ npm run read-photo -- path/to/photo.jpg handwritten
 npm test
 ```
 
-81 tests cover: cleaning the text Sarvam reads, running Python with real Pyodide (input, errors, exit(), long output, Telugu text), the 5-second limit, the record checker, photo checks, and the Sarvam calls with a fake client. No key is needed to run them.
+87 tests cover: cleaning the text Sarvam reads, running Python with real Pyodide (input, errors, exit(), long output, Telugu text), the 5-second limit, splitting a record page into code and written output, the record checker, photo checks, and the Sarvam calls with a fake client. No key is needed to run them.
 
 ## How the code is laid out
 

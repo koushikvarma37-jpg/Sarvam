@@ -47,6 +47,6 @@ export async function checkRead(jobId: string, c: DocAiLike = makeClient()) {
   if (results?.type !== "digitise") {
     return { done: true as const, status: status.status, error: `Unexpected result type: ${results?.type}` };
   }
-  const { code, language } = resultsToCode(results);
-  return { done: true as const, status: status.status, code, language, partial: status.status === "partially_completed" };
+  const { code, written, language } = resultsToCode(results);
+  return { done: true as const, status: status.status, code, written, language, partial: status.status === "partially_completed" };
 }

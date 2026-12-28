@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { loadPyodide } from "pyodide";
-import { cleanCode, guessLanguage, resultsToCode } from "../lib/extractCode.js";
+import { cleanCode, guessLanguage, resultsToCode, splitRecord } from "../lib/extractCode.js";
 import { compareOutput } from "../lib/compareOutput.js";
 import { validatePhoto, MAX_BYTES } from "../lib/validatePhoto.js";
 
@@ -49,7 +49,7 @@ test("empty code is guessed as unknown", () => {
 });
 
 test("results with no documents give empty code, not a crash", () => {
-  assert.deepEqual(resultsToCode({}), { code: "", language: "unknown" });
+  assert.deepEqual(resultsToCode({}), { code: "", written: "", language: "unknown" });
 });
 
 // --- Record checker ---
@@ -133,4 +133,45 @@ test("sys.exit with an error code reports the code on stderr", async () => {
   const r = await runPython(py, "import sys\nsys.exit(3)", "");
   assert.equal(r.error, null);
   assert.match(r.stderr, /3/);
+});
+
+// --- Splitting a record page into code and written output ---
+
+test("the lines under Output: go to the record checker, not the code", () => {
+  const r = splitRecord('n = 5\nprint(n)\n\nOutput:\n5');
+  assert.equal(r.code, "n = 5\nprint(n)");
+  assert.equal(r.written, "5");
+});
+
+test("an experiment title line becomes a comment so the code runs", () => {
+  const r = splitRecord("Exp 4: Sum of digits of a number\n\nn = 1\nprint(n)");
+  assert.equal(r.code, "# Exp 4: Sum of digits of a number\n\nn = 1\nprint(n)");
+});
+
+test("a page with no Output heading keeps all lines as code", () => {
+  const r = splitRecord("x = 2\nprint(x)");
+  assert.deepEqual(r, { code: "x = 2\nprint(x)", written: "" });
+});
+
+test("O/P and Sample Output headings are found too", () => {
+  assert.equal(splitRecord("print(1)\nO/P:\n1").written, "1");
+  assert.equal(splitRecord("print(1)\nSample output\n1").written, "1");
+});
+
+test("a variable named output is not mistaken for the heading", () => {
+  const r = splitRecord("output = 3\nprint(output)");
+  assert.equal(r.written, "");
+  assert.equal(r.code, "output = 3\nprint(output)");
+});
+
+test("the full read of the sample record page runs and matches its written output", async () => {
+  const results = { type: "digitise", documents: [{ pages: [{ blocks: [
+    { reading_order: 1, text: "Exp 4: Sum of digits of a number" },
+    { reading_order: 2, text: '```python\nn = int(input("Enter a number: "))\ntotal = 0\nwhile n > 0:\n    total += n % 10\n    n //= 10\nprint("Sum of digits:", total)\n```' },
+    { reading_order: 3, text: "Output:\nEnter a number: 1234\nSum of digits: 10" },
+  ] }] }] };
+  const { code, written } = resultsToCode(results);
+  const run = await runPython(py, code, "1234");
+  assert.equal(run.error, null);
+  assert.equal(compareOutput(written, run.stdout).match, true);
 });

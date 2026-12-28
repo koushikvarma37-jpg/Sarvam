@@ -43,5 +43,5 @@ test("language guess", () => {
 });
 
 test("empty results give empty code", () => {
-  assert.deepEqual(resultsToCode({}), { code: "", language: "unknown" });
+  assert.deepEqual(resultsToCode({}), { code: "", written: "", language: "unknown" });
 });

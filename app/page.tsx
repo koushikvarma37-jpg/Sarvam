@@ -46,6 +46,7 @@ export default function Home() {
       if (s.error) return setRead({ phase: "error", message: s.error });
       if (!s.done) { setRead({ phase: "reading", status: s.status }); continue; }
       setCode(s.code || "");
+      if (s.written) setWritten(s.written);
       setLanguage(s.language || "unknown");
       setResult(null);
       return setRead({ phase: "done", partial: s.partial });
@@ -77,7 +78,7 @@ export default function Home() {
         {photoUrl && <p><img className="preview" src={photoUrl} alt="Your lab record page" /></p>}
         {read.phase === "reading" && <p className="muted">Sarvam is reading your page ({read.status})…</p>}
         {read.phase === "error" && <p className="err">{read.message}</p>}
-        {read.phase === "done" && <p className="ok">Read. Check each line below against your page and fix anything misread.{read.partial ? " Some of the page could not be read." : ""}</p>}
+        {read.phase === "done" && <p className="ok">Read. Check each line below against your page and fix anything misread. The output you wrote is in the record checker.{read.partial ? " Some of the page could not be read." : ""}</p>}
       </section>
 
       <section>
